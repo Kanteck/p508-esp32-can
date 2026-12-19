@@ -196,25 +196,27 @@ void handleRoot() {
   html += " (<code>" + String(twaiStateName(st.state)) + "</code>)<br>";
   html += "<b>RX:</b> <code>" + String(rxTotalCount) + "</code> | <b>TX 268:</b> <code>" + String(txSignCount) + "</code> | <b>TX HUD:</b> <code>" + String(txHudCount) + "</code><br>";
   html += "<b>TEC:</b> <code>" + String(st.tx_error_counter) + "</code> | <b>REC:</b> <code>" + String(st.rx_error_counter) + "</code> | <b>Missed:</b> <code>" + String(st.rx_missed_count) + "</code><br>";
-    uint32_t edges5 = 0;
-  uint32_t minUs = 99999;
-  int last5 = gpio_get_level(GPIO_NUM_5);
-  uint32_t t0 = micros();
-  uint32_t lastEdge = t0;
-  while (micros() - t0 < 20000) {
-    int cur = gpio_get_level(GPIO_NUM_5);
-    if (cur != last5) {
-      uint32_t w = micros() - lastEdge;
-      if (w > 0 && w < minUs) minUs = w;
-      lastEdge = micros();
-      edges5++;
-      last5 = cur;
+    String activePins = "";
+  for (int p = 1; p <= 18; p++) {
+    uint32_t ch = 0;
+    int lv = gpio_get_level((gpio_num_t)p);
+    uint32_t ts = micros();
+    while (micros() - ts < 3000) {
+      int cv = gpio_get_level((gpio_num_t)p);
+      if (cv != lv) {
+        ch++;
+        lv = cv;
+      }
+    }
+    if (ch > 2) {
+      activePins += String(p) + "(" + String(ch) + ") ";
     }
   }
-  html += "<b>GPIO5:</b> <code>" + String(last5) + "</code> (zm=" + String(edges5) + ", minUs=" + String(minUs) + ") | <b>qRX:</b> <code>" + String(st.msgs_to_rx) + "</code><br>";
+  if (activePins.length() == 0) activePins = "brak";
+  twai_message_t probeMsg;
+  esp_err_t rxErr = twai_receive(&probeMsg, 0);
+  html += "<b>Aktywne GPIO (3ms):</b> <code>" + activePins + "</code> | <b>rxErr:</b> <code>0x" + String((int)rxErr, HEX) + "</code><br>";
 
-  
-  
   html += "<b>Aktywne B1 (SpeedSign):</b> <code>0x" + String(savedB1Hex) + "</code> | <b>Auto-clear HUD:</b> <code>" + String(autoHudClear ? "ON" : "OFF") + "</code><br>";
   html += "<b>Hotspot STA:</b> " + staInfo + "<br>";
   html += "<b>0x1E9 (NAC znak):</b> <code>" + last1E9 + "</code><br>";
