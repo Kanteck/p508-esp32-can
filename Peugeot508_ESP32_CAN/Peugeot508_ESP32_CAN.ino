@@ -196,6 +196,18 @@ void handleRoot() {
   html += " (<code>" + String(twaiStateName(st.state)) + "</code>)<br>";
   html += "<b>RX:</b> <code>" + String(rxTotalCount) + "</code> | <b>TX 268:</b> <code>" + String(txSignCount) + "</code> | <b>TX HUD:</b> <code>" + String(txHudCount) + "</code><br>";
   html += "<b>TEC:</b> <code>" + String(st.tx_error_counter) + "</code> | <b>REC:</b> <code>" + String(st.rx_error_counter) + "</code> | <b>Missed:</b> <code>" + String(st.rx_missed_count) + "</code><br>";
+    uint32_t edges5 = 0;
+  int last5 = digitalRead(5);
+  uint32_t t0 = micros();
+  while (micros() - t0 < 20000) {
+    int cur = digitalRead(5);
+    if (cur != last5) {
+      edges5++;
+      last5 = cur;
+    }
+  }
+  html += "<b>GPIO5 stan:</b> <code>" + String(last5) + "</code> | <b>zmiany (20ms):</b> <code>" + String(edges5) + "</code><br>";
+  
   html += "<b>Aktywne B1 (SpeedSign):</b> <code>0x" + String(savedB1Hex) + "</code> | <b>Auto-clear HUD:</b> <code>" + String(autoHudClear ? "ON" : "OFF") + "</code><br>";
   html += "<b>Hotspot STA:</b> " + staInfo + "<br>";
   html += "<b>0x1E9 (NAC znak):</b> <code>" + last1E9 + "</code><br>";
