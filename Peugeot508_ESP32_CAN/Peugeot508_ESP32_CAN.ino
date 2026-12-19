@@ -139,16 +139,16 @@ void setupWiFi() {
 }
 
 void setupCAN() {
+    gpio_reset_pin(CAN_TX_PIN);
+  gpio_reset_pin(CAN_RX_PIN);
+  
   twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(CAN_TX_PIN, CAN_RX_PIN, TWAI_MODE_NORMAL);
   g_config.rx_queue_len = 64;
   g_config.tx_queue_len = 16;
 
   twai_timing_config_t t_config = TWAI_TIMING_CONFIG_125KBITS();
-    twai_filter_config_t f_config = {
-    .acceptance_code = 0,
-    .acceptance_mask = 0xFFFFFFFF,
-    .single_filter = true
-  };
+  twai_filter_config_t f_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+  
   
 
   if (twai_driver_install(&g_config, &t_config, &f_config) == ESP_OK) {
