@@ -196,26 +196,34 @@ void handleRoot() {
   html += " (<code>" + String(twaiStateName(st.state)) + "</code>)<br>";
   html += "<b>RX:</b> <code>" + String(rxTotalCount) + "</code> | <b>TX 268:</b> <code>" + String(txSignCount) + "</code> | <b>TX HUD:</b> <code>" + String(txHudCount) + "</code><br>";
   html += "<b>TEC:</b> <code>" + String(st.tx_error_counter) + "</code> | <b>REC:</b> <code>" + String(st.rx_error_counter) + "</code> | <b>Missed:</b> <code>" + String(st.rx_missed_count) + "</code><br>";
-    String activePins = "";
-  for (int p = 1; p <= 18; p++) {
-    uint32_t ch = 0;
-    int lv = gpio_get_level((gpio_num_t)p);
-    uint32_t ts = micros();
-    while (micros() - ts < 3000) {
-      int cv = gpio_get_level((gpio_num_t)p);
-      if (cv != lv) {
-        ch++;
-        lv = cv;
+    String scanRes = "brak";
+  twai_stop();
+  twai_driver_uninstall();
+  const char* spNames[] = {"125k", "500k", "250k", "100k"};
+  twai_timing_config_t spCfgs[] = {
+    TWAI_TIMING_CONFIG_125KBITS(),
+    TWAI_TIMING_CONFIG_500KBITS(),
+    TWAI_TIMING_CONFIG_250KBITS(),
+    TWAI_TIMING_CONFIG_100KBITS()
+  };
+  for (int s = 0; s < 4; s++) {
+    twai_general_config_t gc = TWAI_GENERAL_CONFIG_DEFAULT(CAN_TX_PIN, CAN_RX_PIN, TWAI_MODE_LISTEN_ONLY);
+    twai_filter_config_t fc = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+    if (twai_driver_install(&gc, &spCfgs[s], &fc) == ESP_OK && twai_start() == ESP_OK) {
+      twai_message_t m;
+      if (twai_receive(&m, pdMS_TO_TICKS(80)) == ESP_OK) {
+        scanRes = String(spNames[s]) + " ID=0x" + String(m.identifier, HEX) + " [" + formatFrame(m) + "]";
+        twai_stop();
+        twai_driver_uninstall();
+        break;
       }
-    }
-    if (ch > 2) {
-      activePins += String(p) + "(" + String(ch) + ") ";
+      twai_stop();
+      twai_driver_uninstall();
     }
   }
-  if (activePins.length() == 0) activePins = "brak";
-  twai_message_t probeMsg;
-  esp_err_t rxErr = twai_receive(&probeMsg, 0);
-  html += "<b>Aktywne GPIO (3ms):</b> <code>" + activePins + "</code> | <b>rxErr:</b> <code>0x" + String((int)rxErr, HEX) + "</code><br>";
+  twaiOk = false;
+  setupCAN();
+  html += "<b>Skan CAN:</b> <code>" + scanRes + "</code><br>";
 
   html += "<b>Aktywne B1 (SpeedSign):</b> <code>0x" + String(savedB1Hex) + "</code> | <b>Auto-clear HUD:</b> <code>" + String(autoHudClear ? "ON" : "OFF") + "</code><br>";
   html += "<b>Hotspot STA:</b> " + staInfo + "<br>";
