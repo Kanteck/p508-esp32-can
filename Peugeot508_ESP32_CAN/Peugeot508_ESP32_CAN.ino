@@ -206,7 +206,8 @@ void handleRoot() {
       last5 = cur;
     }
   }
-  html += "<b>GPIO5 stan:</b> <code>" + String(last5) + "</code> | <b>zmiany (20ms):</b> <code>" + String(edges5) + "</code><br>";
+    html += "<b>GPIO5:</b> <code>" + String(last5) + "</code> (zm=" + String(edges5) + ") | <b>qRX:</b> <code>" + String(st.msgs_to_rx) + "</code> | <b>ovr:</b> <code>" + String(st.rx_overrun_count) + "</code> | <b>busErr:</b> <code>" + String(st.bus_error_count) + "</code><br>";
+  
   
   html += "<b>Aktywne B1 (SpeedSign):</b> <code>0x" + String(savedB1Hex) + "</code> | <b>Auto-clear HUD:</b> <code>" + String(autoHudClear ? "ON" : "OFF") + "</code><br>";
   html += "<b>Hotspot STA:</b> " + staInfo + "<br>";
