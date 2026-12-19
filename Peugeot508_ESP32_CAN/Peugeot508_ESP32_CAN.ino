@@ -197,16 +197,22 @@ void handleRoot() {
   html += "<b>RX:</b> <code>" + String(rxTotalCount) + "</code> | <b>TX 268:</b> <code>" + String(txSignCount) + "</code> | <b>TX HUD:</b> <code>" + String(txHudCount) + "</code><br>";
   html += "<b>TEC:</b> <code>" + String(st.tx_error_counter) + "</code> | <b>REC:</b> <code>" + String(st.rx_error_counter) + "</code> | <b>Missed:</b> <code>" + String(st.rx_missed_count) + "</code><br>";
     uint32_t edges5 = 0;
-  int last5 = digitalRead(5);
+  uint32_t minUs = 99999;
+  int last5 = gpio_get_level(GPIO_NUM_5);
   uint32_t t0 = micros();
+  uint32_t lastEdge = t0;
   while (micros() - t0 < 20000) {
-    int cur = digitalRead(5);
+    int cur = gpio_get_level(GPIO_NUM_5);
     if (cur != last5) {
+      uint32_t w = micros() - lastEdge;
+      if (w > 0 && w < minUs) minUs = w;
+      lastEdge = micros();
       edges5++;
       last5 = cur;
     }
   }
-    html += "<b>GPIO5:</b> <code>" + String(last5) + "</code> (zm=" + String(edges5) + ") | <b>qRX:</b> <code>" + String(st.msgs_to_rx) + "</code> | <b>ovr:</b> <code>" + String(st.rx_overrun_count) + "</code> | <b>busErr:</b> <code>" + String(st.bus_error_count) + "</code><br>";
+  html += "<b>GPIO5:</b> <code>" + String(last5) + "</code> (zm=" + String(edges5) + ", minUs=" + String(minUs) + ") | <b>qRX:</b> <code>" + String(st.msgs_to_rx) + "</code><br>";
+
   
   
   html += "<b>Aktywne B1 (SpeedSign):</b> <code>0x" + String(savedB1Hex) + "</code> | <b>Auto-clear HUD:</b> <code>" + String(autoHudClear ? "ON" : "OFF") + "</code><br>";
