@@ -5,7 +5,7 @@
 #include "driver/twai.h"
 
 #define CAN_TX_PIN GPIO_NUM_4
-#define CAN_RX_PIN GPIO_NUM_5
+#define CAN_RX_PIN GPIO_NUM_6
 
 const char* AP_SSID = "Peugeot508_CAN";
 const char* AP_PASS = "12345678";
